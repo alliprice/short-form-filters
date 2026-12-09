@@ -1,0 +1,85 @@
+! Title: Short-form video blocker
+! Description: Blocks YouTube Shorts, Instagram Reels and Explore, Facebook Reels, and TikTok. Hides the links, shelves and tabs that lead to them.
+! Expires: 1 day
+! Requires: uBlock Origin (full). Procedural filters (:has-text, :remove) do not work in other blockers.
+
+! ======================================================================
+! YouTube Shorts
+! ======================================================================
+
+! A Shorts page loaded directly, from a shared link or a bookmark.
+||youtube.com/shorts/$document
+
+! The API the Shorts player calls when YouTube navigates to Shorts
+! without a page load. Without it the player cannot fetch the next Short.
+||youtube.com/youtubei/v1/reel/
+
+! The Shorts player itself, if YouTube opens it without a page load.
+! Removed, not hidden, so its audio stops.
+youtube.com##ytd-shorts:remove()
+
+! Sidebar entries.
+youtube.com##ytd-guide-entry-renderer:has(a[title="Shorts"])
+youtube.com##ytd-mini-guide-entry-renderer[aria-label="Shorts"]
+
+! Shelves of Shorts on Home, Subscriptions, search results and watch pages.
+youtube.com##ytd-reel-shelf-renderer
+youtube.com##ytd-rich-shelf-renderer[is-shorts]
+youtube.com##ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])
+youtube.com##grid-shelf-view-model:has(ytm-shorts-lockup-view-model)
+youtube.com##ytm-shorts-lockup-view-model-v2
+youtube.com##ytm-shorts-lockup-view-model
+
+! Single Shorts mixed into lists of normal videos.
+youtube.com##ytd-video-renderer:has(a[href^="/shorts/"])
+youtube.com##ytd-grid-video-renderer:has(a[href^="/shorts/"])
+youtube.com##ytd-rich-item-renderer:has(a[href^="/shorts/"])
+youtube.com##ytd-compact-video-renderer:has(a[href^="/shorts/"])
+youtube.com##yt-lockup-view-model:has(a[href^="/shorts/"])
+youtube.com##ytd-reel-video-renderer
+
+! The "Shorts" filter chip in search results and the "Shorts" tab on channels.
+youtube.com##yt-chip-cloud-chip-renderer:has-text(/^\s*Shorts\s*$/)
+youtube.com##yt-tab-shape:has-text(/^\s*Shorts\s*$/)
+
+! ======================================================================
+! Instagram Reels and Explore (Explore is mostly Reels)
+! ======================================================================
+
+||instagram.com/reels/$document
+||instagram.com/reel/$document
+||instagram.com/explore/$document
+
+! Navigation links.
+instagram.com##a[href="/reels/"]
+instagram.com##a[href="/explore/"]
+
+! Reels mixed into the home feed and into profile grids.
+instagram.com##article:has(a[href*="/reel/"])
+instagram.com##a[href*="/reel/"]
+
+! The player, if Instagram opens Reels without a page load.
+instagram.com##:matches-path(/^\/(reels?|explore)\//) main:remove()
+
+! ======================================================================
+! Facebook Reels
+! ======================================================================
+
+||facebook.com/reel/$document
+||facebook.com/reels/$document
+
+! Links to Reels, including the Reels entry in the left menu.
+facebook.com##a[href*="/reel/"]
+
+! Feed sections and posts that carry Reels.
+facebook.com##div[role="feed"] > div:has(a[href*="/reel/"])
+facebook.com##div[role="feed"] > div:has(span:has-text(/^Reels( and short videos)?$/))
+
+! The player, if Facebook opens Reels without a page load.
+facebook.com##:matches-path(/^\/reels?\//) div[role="main"]:remove()
+
+! ======================================================================
+! TikTok (the whole site is short-form video)
+! ======================================================================
+
+||tiktok.com^$document
